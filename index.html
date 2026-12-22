@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7c4dff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ludothèque">
+<title>La Ludothèque Arc-en-ciel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="catalog" class="screen active" aria-label="Catalogue de jeux">
+  <div class="sky" aria-hidden="true">
+    <svg class="rainbow big" viewBox="0 0 400 210">
+      <path d="M20 200 A180 180 0 0 1 380 200" stroke="#ff5d5d"/>
+      <path d="M38 200 A162 162 0 0 1 362 200" stroke="#ffa53b"/>
+      <path d="M56 200 A144 144 0 0 1 344 200" stroke="#ffe14a"/>
+      <path d="M74 200 A126 126 0 0 1 326 200" stroke="#5fd068"/>
+      <path d="M92 200 A108 108 0 0 1 308 200" stroke="#4fb3ff"/>
+      <path d="M110 200 A90 90 0 0 1 290 200" stroke="#a46bff"/>
+    </svg>
+    <svg class="rainbow small" viewBox="0 0 400 210">
+      <path d="M20 200 A180 180 0 0 1 380 200" stroke="#ff5d5d"/>
+      <path d="M38 200 A162 162 0 0 1 362 200" stroke="#ffa53b"/>
+      <path d="M56 200 A144 144 0 0 1 344 200" stroke="#ffe14a"/>
+      <path d="M74 200 A126 126 0 0 1 326 200" stroke="#5fd068"/>
+      <path d="M92 200 A108 108 0 0 1 308 200" stroke="#4fb3ff"/>
+      <path d="M110 200 A90 90 0 0 1 290 200" stroke="#a46bff"/>
+    </svg>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+    <div class="sparkles"></div>
+    <div class="bubbles"></div>
+  </div>
+  <header class="cat-head">
+    <h1 class="title" aria-label="La Ludothèque Arc-en-ciel"></h1>
+    <div class="cat-tools">
+      <button type="button" class="round-btn" id="btn-sound" aria-label="Son">🔇</button>
+      <button type="button" class="round-btn" id="btn-settings" aria-label="Réglages et sauvegarde">⚙️</button>
+    </div>
+  </header>
+  <section class="cards" id="cards"></section>
+</main>
+
+<section id="game-screen" class="screen" aria-label="Jeu">
+  <div id="game-root"></div>
+  <div class="rotate-hint" aria-live="polite">
+    <div class="phone">📱</div>
+    <p>Tourne ton téléphone<br>pour jouer !</p>
+  </div>
+</section>
+
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+
+<script src="js/core.js"></script>
+<script src="js/games/tranche-fruits.js"></script>
+<script src="js/games/croque-corde-physics.js"></script>
+<script src="js/games/croque-corde-levels.js"></script>
+<script src="js/games/croque-corde.js"></script>
+<script src="js/games/glou-glou-physics.js"></script>
+<script src="js/games/glou-glou-levels.js"></script>
+<script src="js/games/glou-glou.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
