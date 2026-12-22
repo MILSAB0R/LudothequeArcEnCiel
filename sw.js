@@ -1,12 +1,13 @@
 /* Service worker : met tous les fichiers en cache pour jouer hors connexion.
    Pense à augmenter VERSION à chaque mise à jour des fichiers sur GitHub. */
-var VERSION = 'ludotheque-v1';
+var VERSION = 'ludotheque-v2';
 var FILES = [
-  './', './index.html', './manifest.webmanifest', './css/style.css',
+  './', './index.html', './manifest.webmanifest', './css/style.css', './css/decor.css',
   './js/core.js', './js/app.js',
   './js/games/tranche-fruits.js',
   './js/games/croque-corde-physics.js', './js/games/croque-corde-levels.js', './js/games/croque-corde.js',
   './js/games/glou-glou-physics.js', './js/games/glou-glou-levels.js', './js/games/glou-glou.js',
+  './js/games/cuisine-folle.js', './js/games/traverse-tout.js', './js/games/village-pastel.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', function (e) {
