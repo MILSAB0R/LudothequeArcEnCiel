@@ -1,15 +1,14 @@
 /* Ludothèque Arc-en-ciel — décor de conte, personnages et cartes (lot 2) */
-#catalog { background: linear-gradient(180deg, #74c7ff 0%, #b5e3ff 40%, #ffe6f2 75%, #fff4d6 100%); display: flex; flex-direction: column; }
+#catalog { background: #b5e3ff; }
+#catalog.active { display: flex; flex-direction: column; } /* V3 : le catalogue est bien masqué pendant les jeux */
+.scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-.paper { position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .45  0 0 0 .55 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+
 .rainbow-big path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: rbDraw 1.8s cubic-bezier(.3,.7,.3,1) forwards; }
 .rainbow-big path:nth-child(2) { animation-delay: .12s } .rainbow-big path:nth-child(3) { animation-delay: .24s } .rainbow-big path:nth-child(4) { animation-delay: .36s }
 .rainbow-big path:nth-child(5) { animation-delay: .48s } .rainbow-big path:nth-child(6) { animation-delay: .6s }
 @keyframes rbDraw { to { stroke-dashoffset: 0; } }
-.rays { transform-origin: 150px 130px; animation: spin 24s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.balloon { animation: balloon 9s ease-in-out infinite; }
+.balloon { animation: balloon 12s ease-in-out infinite; will-change: transform; }
 @keyframes balloon { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(60px, -30px); } }
 .flag { transform-box: fill-box; transform-origin: left center; animation: flag 1.4s ease-in-out infinite; }
 .flag.f2 { animation-delay: -.5s } .flag.f3 { animation-delay: -.9s }
@@ -28,7 +27,9 @@
 @keyframes flap { to { transform: scaleX(.3); } }
 @keyframes fly1 { 0% { transform: translate(-60px, 560px); } 25% { transform: translate(400px, 470px) rotate(10deg); } 50% { transform: translate(800px, 560px); } 75% { transform: translate(1200px, 450px) rotate(-10deg); } 100% { transform: translate(1680px, 520px); } }
 @keyframes fly2 { 0% { transform: translate(1680px, 420px); } 30% { transform: translate(1100px, 520px); } 60% { transform: translate(600px, 380px); } 100% { transform: translate(-80px, 480px); } }
-.cloud { z-index: 0; }
+.cloud { z-index: 0; filter: none !important; left: 0 !important; will-change: transform; }
+.cloud.c1 { animation: cloudMove 70s linear infinite -20s; } .cloud.c2 { animation: cloudMove 95s linear infinite -60s; top: 24%; }
+@keyframes cloudMove { from { transform: translateX(-160px); } to { transform: translateX(2200px); } }
 
 /* Cartes : rangée défilante + personnages qui font coucou */
 .cat-head { flex: none; }
@@ -58,8 +59,15 @@
   .peek { top: -50px; width: 80px; height: 55px; margin-left: -40px; }
   .say { top: -84px; font-size: 13px; }
 }
+html.rot .cards { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; padding: 56px 18px 12px; gap: 14px; scroll-snap-type: x proximity; scrollbar-width: none; margin-top: 0; max-width: none; align-items: center; }
+html.rot .cards::-webkit-scrollbar { display: none; }
+html.rot .card { flex: none; width: 150px; scroll-snap-align: center; }
+html.rot .card:first-child { margin-left: auto; }
+html.rot .card:last-child { margin-right: auto; }
+html.rot .peek { top: -50px; width: 80px; height: 55px; margin-left: -40px; }
+html.rot .say { top: -84px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
-  .rays, .balloon, .flag, .unicorn, .u-head, .d-neck, .butterfly, .wings, .peek, .peek .wave { animation: none !important; }
+  .cloud, .balloon, .flag, .unicorn, .u-head, .d-neck, .butterfly, .wings, .peek, .peek .wave { animation: none !important; }
   .rainbow-big path { stroke-dashoffset: 0; animation: none; }
 }
 .steam path { animation: steam 1.8s ease-in-out infinite; } .steam path:nth-child(2) { animation-delay: -.6s } .steam path:nth-child(3) { animation-delay: -1.2s }
@@ -78,6 +86,8 @@
 .cf-fav { padding: 2px 0; font-weight: 700; } .cf-fav i { font-weight: 600; opacity: .8; }
 .cf-fav.ok { color: #c2255c; }
 @media (max-height: 460px) { .cf-cust { font-size: 12px; padding: 4px 8px; } .cf-cust b { font-size: 14px; } }
+html.rot .cf-cust { font-size: 12px; padding: 4px 8px; }
+html.rot .cf-cust b { font-size: 14px; }
 
 /* Traverse-Tout : choix du personnage */
 .game-traverse-tout { background: #94d82d; }
@@ -87,6 +97,8 @@
 .tt-hero.locked { filter: grayscale(.7); opacity: .75; }
 .tt-emo { font-size: 30px; line-height: 1.1; } .tt-hero b { font-size: 15px; } .tt-hero small { font-size: 12px; font-weight: 800; }
 @media (max-height: 460px) { .tt-grid { grid-template-columns: repeat(6, 1fr); } .tt-emo { font-size: 26px; } }
+html.rot .tt-grid { grid-template-columns: repeat(6, 1fr); }
+html.rot .tt-emo { font-size: 26px; }
 
 /* Village Pastel : palette et îles */
 .game-village-pastel { background: #a5d8ff; }
@@ -97,5 +109,12 @@
 .vp-tool.on { box-shadow: 0 0 0 3px #7c4dff; }
 .vp-slots { display: flex; gap: 10px; justify-content: center; }
 .vp-slot { display: flex; flex-direction: column; align-items: center; padding: 8px 18px; border-radius: 18px; border: 3px solid #fff; background: linear-gradient(160deg, #c3fae8, #e5dbff); box-shadow: 0 4px 0 #b197fc; }
-.vp-emo { font-size: 32px; } .vp-slot small { font-weight: 800; }
+.vp-emo { font-size: 32px; } .vp-mini { width: 90px; height: 54px; display: block; margin-bottom: 4px; } .vp-slot small { font-weight: 800; }
 @media (max-height: 460px) { .vp-col { width: 34px; height: 34px; font-size: 17px; } .vp-palette { gap: 5px; padding: 6px; transform: translateY(-38%); } }
+html.rot .vp-col { width: 34px; height: 34px; font-size: 17px; }
+html.rot .vp-palette { gap: 5px; padding: 6px; transform: translateY(-38%); }
+
+
+/* V3 fluidité : on garde montgolfière, nuages, mascottes qui font coucou ; le reste est figé */
+.steam path, .hopper, .card-art .car, .card-art .log, .waves path { animation: none !important; }
+.peek { will-change: transform; }

@@ -166,9 +166,39 @@ body > .overlay { position: fixed; }
   .mode-btn { padding: 5px 12px; }
   .mode-btn .mi { font-size: 26px; }
 }
+/* V3 : mêmes réglages compacts quand l'appli est tournée */
+html.rot .cat-head { min-height: 46px; }
+html.rot .title { font-size: clamp(20px, 3.9vw, 40px); }
+html.rot .cat-head { padding: 0 100px; }
+html.rot .round-btn { width: 40px; height: 40px; font-size: 19px; }
+html.rot .cards { margin-top: 8px; gap: 12px; }
+html.rot .card { width: clamp(140px, 19vw, 200px); padding: 8px 8px 10px; border-radius: 22px; }
+html.rot .card-art { aspect-ratio: 16 / 10; }
+html.rot .card-tag { display: none; }
+html.rot .panel { padding: 10px 14px 12px; }
+html.rot .panel-body { font-size: 15px; }
+html.rot .level-grid { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+html.rot .level-btn b { font-size: 18px; }
+html.rot .stars .st { font-size: 12px; }
+html.rot .ducks .dk { font-size: 11px; }
+html.rot .btn { padding: 8px 14px; font-size: 15px; }
+html.rot .big-stars, html.rot .big-ducks { font-size: 40px; }
+html.rot .mode-list { gap: 6px; }
+html.rot .mode-btn { padding: 5px 12px; }
+html.rot .mode-btn .mi { font-size: 26px; }
 @media (prefers-reduced-motion: reduce) {
   .title span, .card, .cloud, .bubbles i, .sparkles i, .rainbow { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
   .card { opacity: 1; transform: none; }
 }
 
-@media (max-width: 560px) { .cat-head { padding: 0 0 0 0; flex-direction: column; } .cat-tools { position: static; transform: none; } }
+@media (max-width: 560px) { html:not(.rot) .cat-head { padding: 0 0 0 0; flex-direction: column; } html:not(.rot) .cat-tools { position: static; transform: none; } }
+
+/* ---------- V3 : paysage forcé (téléphone tenu en portrait) ---------- */
+html.rot body { position: fixed; top: 0; left: 0; transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+html.rot { --sl: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-left, 0px); }
+html.rot .title { font-size: clamp(20px, calc(var(--lw) * .039), 40px); }
+html.rot .card { width: clamp(140px, calc(var(--lw) * .19), 200px); }
+html.rot .card-name { font-size: clamp(18px, calc(var(--lw) * .024), 26px); }
+html.rot .panel-title { font-size: clamp(20px, calc(var(--lw) * .032), 30px); }
+html.rot .toast { max-width: calc(var(--lw) * .86); }
+html.rot .rotate-hint { display: none !important; }

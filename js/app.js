@@ -19,8 +19,8 @@
 
   /* Décor : étincelles et bulles */
   var sp = document.querySelector('.sparkles'), bb = document.querySelector('.bubbles');
-  for (var i = 0; i < 18; i++) { var e = document.createElement('i'); e.textContent = ['✦', '★', '✧', '❤'][i % 4]; e.style.left = (Math.random() * 100) + '%'; e.style.top = (Math.random() * 90) + '%'; e.style.color = colors[i % colors.length]; e.style.animationDelay = (Math.random() * 3) + 's'; e.style.fontSize = (10 + Math.random() * 16) + 'px'; sp.appendChild(e); }
-  for (i = 0; i < 12; i++) { var b = document.createElement('i'); b.style.left = (Math.random() * 100) + '%'; var sz = 12 + Math.random() * 34; b.style.width = b.style.height = sz + 'px'; b.style.animationDuration = (9 + Math.random() * 10) + 's'; b.style.animationDelay = (-Math.random() * 15) + 's'; bb.appendChild(b); }
+  for (var i = 0; i < 8; i++) { var e = document.createElement('i'); e.textContent = ['✦', '★', '✧', '❤'][i % 4]; e.style.left = (Math.random() * 100) + '%'; e.style.top = (Math.random() * 90) + '%'; e.style.color = colors[i % colors.length]; e.style.animationDelay = (Math.random() * 3) + 's'; e.style.fontSize = (10 + Math.random() * 16) + 'px'; sp.appendChild(e); }
+  for (i = 0; i < 5; i++) { var b = document.createElement('i'); b.style.left = (Math.random() * 100) + '%'; var sz = 12 + Math.random() * 34; b.style.width = b.style.height = sz + 'px'; b.style.animationDuration = (9 + Math.random() * 10) + 's'; b.style.animationDelay = (-Math.random() * 15) + 's'; bb.appendChild(b); }
 
   /* Illustrations des cartes (SVG originaux) */
   var ART = {
@@ -63,7 +63,7 @@
   /* Blocage en portrait (téléphones) et quand l'appli est en arrière-plan */
   var portraitMQ = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
   function updateBlocked() {
-    var portrait = portraitMQ.matches;
+    var portrait = portraitMQ.matches && !LUDO.forceLandscape; // V3 : l'appli se tourne toute seule
     LUDO.blocked = !!current && (portrait || document.hidden);
     gameScreen.classList.toggle('need-rotate', !!current && portrait);
   }

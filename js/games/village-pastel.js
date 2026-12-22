@@ -12,12 +12,28 @@
 
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return 'rgb(' + Math.round(r * k) + ',' + Math.round(g * k) + ',' + Math.round(b * k) + ')'; }
   function hash(a, b, c) { var h = (a * 73856093) ^ (b * 19349663) ^ ((c || 0) * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
+  /* V3 : trois formes d'île (grille 10 × 10 conservée pour les sauvegardes) */
+  function makeMask(fn) { var m = []; for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) m.push(fn(x, y) ? 1 : 0); return m; }
+  function disc(x, y, cx, cy, r) { return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r; }
+  var SHAPES = [
+    { nom: 'Île ronde', mask: makeMask(function (x, y) { return disc(x, y, 4.5, 4.5, 4.75); }) },
+    { nom: 'Grande île', mask: makeMask(function () { return true; }) },
+    { nom: 'Archipel', mask: makeMask(function (x, y) { return disc(x, y, 2, 2.2, 2.1) || disc(x, y, 7.2, 2.6, 1.85) || disc(x, y, 4.6, 7.3, 2.3); }) }
+  ];
+  function shapeSvg(k) {
+    var m = SHAPES[k].mask, tw = 9, th = 4.5, out = '';
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (m[y * N + x]) {
+      var cx = 45 + (x - y) * tw / 2, cy = 4 + (x + y) * th / 2;
+      out += '<path d="M' + cx + ' ' + cy + 'l' + tw / 2 + ' ' + th / 2 + 'l' + (-tw / 2) + ' ' + th / 2 + 'l' + (-tw / 2) + ' ' + (-th / 2) + 'z"/>';
+    }
+    return '<svg class="vp-mini" viewBox="0 0 90 54" aria-hidden="true"><rect x="0" y="0" width="90" height="54" rx="10" fill="#74c0fc"/><g fill="#fff3bf" stroke="#fff3bf" stroke-width=".6">' + out + '</g></svg>';
+  }
   function emptyIsland() { var h = [], c = []; for (var i = 0; i < N * N; i++) { h.push(0); c.push([]); } return { h: h, c: c }; }
 
   function start(root, api) {
     var store = api.store;
     store.islands = store.islands || [emptyIsland(), emptyIsland(), emptyIsland()];
-    var slot = 0, isl = null, tool = 0, rot = 0, night = !!store.night, undo = [], pops = {}, t = 0, boat = { a: 0 }, gulls = [], panel = null, active = false;
+    var slot = 0, isl = null, mask = SHAPES[0].mask, lastWarn = 0, tool = 0, rot = 0, night = !!store.night, undo = [], pops = {}, t = 0, boat = { a: 0 }, gulls = [], panel = null, active = false;
     for (var gi = 0; gi < 3; gi++) gulls.push({ x: Math.random() * 960, y: 40 + Math.random() * 120, v: 30 + Math.random() * 30, ph: Math.random() * 6 });
     var stage = LUDO.createStage(root, { update: update, render: render, onDown: onDown, onMove: function () {}, onUp: function () {} });
     var hud = ui.hud(root, [
@@ -42,18 +58,18 @@
       if (panel) { panel.close(); panel = null; }
       active = false; pal.style.display = 'none';
       var body = ui.el('div', 'vp-menu');
-      body.innerHTML = '<p>Touche l\'eau pour poser une maison, touche une maison pour la faire grandir. Choisis tes couleurs en bas de l\'écran.</p>';
+      body.innerHTML = '<p>Touche le sable pour poser une maison, touche une maison pour la faire grandir. Choisis tes couleurs en bas de l\'écran.</p>';
       var row = ui.el('div', 'vp-slots');
       store.islands.forEach(function (I, k) {
         var n = count(I);
-        row.appendChild(ui.button('<span class="vp-emo">' + ['🏝️', '🏘️', '🏰'][k] + '</span><b>Île ' + (k + 1) + '</b><small>' + (n ? n + ' bloc' + (n > 1 ? 's' : '') : 'vide') + '</small>', 'vp-slot', function () { panel.close(); panel = null; openIsland(k); }));
+        row.appendChild(ui.button(shapeSvg(k) + '<b>' + SHAPES[k].nom + '</b><small>' + (n ? n + ' bloc' + (n > 1 ? 's' : '') : 'vide') + '</small>', 'vp-slot', function () { panel.close(); panel = null; openIsland(k); }));
       });
       body.appendChild(row);
       panel = ui.panel(root, { title: '🏘️ Village Pastel', body: body, cls: 'theme-village', buttons: [{ label: '🏠 Catalogue', cls: 'secondary', onClick: function () { api.exit(); } }] });
     }
     function openIsland(k) {
-      slot = k; isl = store.islands[k]; store.slot = k; undo = []; active = true; pal.style.display = ''; api.save();
-      if (!count(isl)) ui.toast(root, '👆 Touche l\'eau pour poser ta première maison !');
+      slot = k; isl = store.islands[k]; mask = SHAPES[k].mask; store.slot = k; undo = []; active = true; pal.style.display = ''; api.save();
+      if (!count(isl)) ui.toast(root, '👆 Touche le sable pour poser ta première maison !');
     }
     function clearIsland() {
       if (!confirm('Effacer toute cette île ?')) return;
@@ -71,12 +87,14 @@
     function snapshot() { undo.push(JSON.stringify(isl)); if (undo.length > 40) undo.shift(); }
     function doUndo() { if (!active || !undo.length) return; var s = JSON.parse(undo.pop()); isl.h = s.h; isl.c = s.c; api.save(); S.play('pop'); }
     function add(i) {
+      if (!isl.h[i] && !mask[i]) { warnSea(); return; }
       if (isl.h[i] >= MAXH) { S.play('click'); return; }
       if (tool === GARDEN && isl.h[i] > 0) { if (isl.h[i] === 1) { snapshot(); isl.c[i][0] = GARDEN; api.save(); S.play('pop'); } return; }
       if (isl.h[i] > 0 && isl.c[i][0] === GARDEN) { snapshot(); isl.c[i][0] = tool === GARDEN ? GARDEN : tool; api.save(); S.play('pop'); return; }
       snapshot();
       isl.c[i][isl.h[i]] = tool; isl.h[i]++; pops[i] = 1; api.save(); S.play('pop');
     }
+    function warnSea() { S.play('click'); var n = Date.now(); if (n - lastWarn > 2500) { lastWarn = n; ui.toast(root, '\uD83C\uDF0A Ici, c\'est la mer : construis sur le sable !'); } }
     function remove(i) { if (!isl.h[i]) return; snapshot(); isl.h[i]--; isl.c[i].length = isl.h[i]; api.save(); S.play('cut'); }
 
     function inPoly(pt, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { if (((poly[i].y > pt.y) !== (poly[j].y > pt.y)) && (pt.x < (poly[j].x - poly[i].x) * (pt.y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)) c = !c; } return c; }
@@ -130,10 +148,14 @@
         var o = Math.sin(t * 1.5 + x * 0.05 + y) * 8;
         ctx.beginPath(); ctx.moveTo(x + o, y); ctx.quadraticCurveTo(x + o + 10, y - 6, x + o + 20, y); ctx.stroke();
       }
-      // zone constructible
-      poly(ctx, [P(0, 0, 0), P(N, 0, 0), P(N, N, 0), P(0, N, 0)], night ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.16)');
-      ctx.save(); ctx.setLineDash([6, 8]); ctx.strokeStyle = night ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
-      var q = [P(0, 0, 0), P(N, 0, 0), P(N, N, 0), P(0, N, 0)]; ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); q.forEach(function (pt) { ctx.lineTo(pt.x, pt.y); }); ctx.closePath(); ctx.stroke(); ctx.restore();
+      // V3 : l'île (cases de sable selon la forme choisie)
+      if (!isl) return;
+      var vx, vy, i;
+      ctx.fillStyle = night ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.55)';
+      for (vy = 0; vy < N; vy++) for (vx = 0; vx < N; vx++) { i = idx(vx, vy); if (mask[i]) { var c = P(vx + 0.5, vy + 0.5, 0); ctx.beginPath(); ctx.moveTo(c.x, c.y - TH / 2 - 7); ctx.lineTo(c.x + TW / 2 + 12, c.y); ctx.lineTo(c.x, c.y + TH / 2 + 7); ctx.lineTo(c.x - TW / 2 - 12, c.y); ctx.closePath(); ctx.fill(); } }
+      var sand = night ? '#8f8a6a' : '#ffe8a3';
+      ctx.fillStyle = sand; ctx.strokeStyle = sand; ctx.lineWidth = 1.5;
+      for (vy = 0; vy < N; vy++) for (vx = 0; vx < N; vx++) { i = idx(vx, vy); if (mask[i]) { var q = [P(vx, vy, 0), P(vx + 1, vy, 0), P(vx + 1, vy + 1, 0), P(vx, vy + 1, 0)]; ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); ctx.lineTo(q[1].x, q[1].y); ctx.lineTo(q[2].x, q[2].y); ctx.lineTo(q[3].x, q[3].y); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
     }
     function windowAt(ctx, a, b, z, side, lit, door) {
       // a,b : coins bas de la face ; z : étage

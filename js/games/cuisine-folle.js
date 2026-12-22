@@ -40,18 +40,36 @@
     if (it.mix) s += '-mixé';
     return s;
   }
+  /* V3 : les goûts dépendent de l'ingrédient ET de sa préparation.
+     « J'adore !!! » est réservé aux 3 plats préférés exacts de chaque client. */
+  var PROTEINES = { poisson: 1, steak: 1, oeuf: 1 };
+  var FRUITS = { fraise: 1, banane: 1 };
+  var PREP = {
+    bruno: { frit: 1, mix: 1, micro: -1 },
+    mimi: { bouilli: 1, frit: 1, mix: -2, micro: -1 },
+    rex: { cru: 1, cut: 1, frit: -1, micro: -1 },
+    lola: { cru: 1, mix: 1, bouilli: -1, frit: -2, micro: -1 }
+  };
   function judge(cust, it) {
     var key = sig(it);
     for (var i = 0; i < cust.favs.length; i++) if (cust.favs[i][0] === key) return { r: 'adore', fav: i };
-    if (it.burnt) return cust.kind === 'dino' ? { r: 'aime' } : { r: 'beurk' };
-    var sc = cust.likes[it.ing] || 0;
-    if (it.cook === 'micro') sc -= 0.5;
-    if (it.cook === 'frit' && cust.kind !== 'lapin') sc += 0.5;
-    if (it.mix && cust.kind === 'chat') sc -= 1;
-    if (sc >= 2) return { r: 'adore' };
+    if (it.burnt) return cust.kind === 'dino' ? { r: 'aime', why: 'Croustillant !' } : { r: 'beurk', why: 'C\'est brûlé !' };
+    var cru = !it.cook;
+    if (cru && PROTEINES[it.ing]) {
+      if (cust.id === 'bruno' && it.ing === 'poisson') return { r: 'bof', why: 'Comme à la rivière…' };
+      return { r: 'beurk', why: 'C\'est tout cru !' };
+    }
+    var base = cust.likes[it.ing] || 0;
+    if (base <= -2) return { r: 'beurk', why: 'Je n\'en mange pas !' };
+    var pr = PREP[cust.id] || {}, sc = base, why = null;
+    if (cru) sc += pr.cru || 0; else sc += pr[it.cook] || 0;
+    if (it.mix) sc += pr.mix || 0;
+    if (it.cut) sc += pr.cut || 0;
+    if (!cru && (FRUITS[it.ing] || it.ing === 'salade')) { sc -= 2; why = it.ing === 'salade' ? 'Salade cuite ?!' : 'Un fruit cuit ?!'; }
+    if (it.cook === 'micro' && !why) why = 'Tout mou…';
     if (sc >= 1) return { r: 'aime' };
-    if (sc > -1) return { r: 'bof' };
-    return { r: 'beurk' };
+    if (sc > -1) return { r: 'bof', why: why };
+    return { r: 'beurk', why: why };
   }
 
   /* ---------- Dessin des ingrédients (mis en cache par état) ---------- */
@@ -229,7 +247,7 @@
       var c = CUSTOMERS[custIdx], j = judge(c, it);
       cust.reaction = j.r; cust.state = 'react'; cust.st = 0;
       var txt = { adore: 'J\'adore !!!', aime: 'C\'est bon !', bof: 'Bof…', beurk: 'Beurk !' }[j.r];
-      say(txt);
+      say(txt); if (j.why) say(j.why, '#fff');
       if (j.r === 'adore') {
         S.play('win');
         for (var i = 0; i < 16; i++) parts.push({ x: 790 + (Math.random() - 0.5) * 120, y: 230, vx: (Math.random() - 0.5) * 120, vy: -60 - Math.random() * 140, life: 1.4, c: '#ff5d8f', r: 8, heart: true });

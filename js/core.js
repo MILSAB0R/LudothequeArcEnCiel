@@ -117,6 +117,43 @@
   };
   document.addEventListener('pointerdown', function () { Sound.unlock(); }, true);
 
+  /* ---------------- V3 : paysage forcé sur téléphone ----------------
+     Si le téléphone est tenu en portrait, toute l'application est tournée de 90°
+     (une seule rotation CSS, très peu coûteuse). Les coordonnées tactiles sont converties. */
+  var htmlEl = document.documentElement;
+  var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+  LUDO.forceLandscape = true;
+  LUDO.rotated = false;
+  function applyOrientation() {
+    var sw = window.innerWidth, sh = window.innerHeight;
+    var rot = coarse.matches && sh > sw;
+    LUDO.rotated = rot;
+    htmlEl.classList.toggle('rot', rot);
+    var b = document.body;
+    if (rot) {
+      if (b) { b.style.width = sh + 'px'; b.style.height = sw + 'px'; }
+      htmlEl.style.setProperty('--lw', sh + 'px'); htmlEl.style.setProperty('--lh', sw + 'px');
+    } else {
+      if (b) { b.style.width = ''; b.style.height = ''; }
+      htmlEl.style.setProperty('--lw', sw + 'px'); htmlEl.style.setProperty('--lh', sh + 'px');
+    }
+  }
+  /* écran -> repère de l'application (non tourné) */
+  LUDO.toLocal = function (cx, cy) {
+    if (!LUDO.rotated) return { x: cx, y: cy };
+    return { x: cy, y: window.innerWidth - cx };
+  };
+  /* rectangle d'un élément dans le repère de l'application */
+  LUDO.rect = function (el) {
+    var r = el.getBoundingClientRect();
+    if (!LUDO.rotated) return { left: r.left, top: r.top, width: r.width, height: r.height };
+    return { left: r.top, top: window.innerWidth - r.right, width: r.bottom - r.top, height: r.right - r.left };
+  };
+  applyOrientation();
+  if (!document.body) document.addEventListener('DOMContentLoaded', applyOrientation);
+  window.addEventListener('resize', applyOrientation);
+  window.addEventListener('orientationchange', function () { applyOrientation(); setTimeout(applyOrientation, 250); });
+
   /* ---------------- Scène de jeu tactile (monde 960×540 mis à l'échelle) ---------------- */
   LUDO.createStage = function (root, opt) {
     var W = opt.W || 960, H = opt.H || 540;
@@ -126,7 +163,7 @@
     var ctx = canvas.getContext('2d');
     var st = { canvas: canvas, ctx: ctx, W: W, H: H, scale: 1, ox: 0, oy: 0, dpr: 1, cw: W, ch: H, time: 0, paused: false, view: { x: 0, y: 0, w: W, h: H } };
     function resize() {
-      var r = root.getBoundingClientRect();
+      var r = LUDO.rect(root);
       var w = Math.max(1, r.width), h = Math.max(1, r.height);
       st.dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(w * st.dpr); canvas.height = Math.round(h * st.dpr);
@@ -141,8 +178,8 @@
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
     st.toWorld = function (cx, cy) {
-      var r = canvas.getBoundingClientRect();
-      return { x: (cx - r.left - st.ox) / st.scale, y: (cy - r.top - st.oy) / st.scale };
+      var r = LUDO.rect(canvas), p = LUDO.toLocal(cx, cy);
+      return { x: (p.x - r.left - st.ox) / st.scale, y: (p.y - r.top - st.oy) / st.scale };
     };
     canvas.addEventListener('pointerdown', function (e) {
       e.preventDefault();

@@ -1,9 +1,9 @@
 /* Service worker : met tous les fichiers en cache pour jouer hors connexion.
    Pense à augmenter VERSION à chaque mise à jour des fichiers sur GitHub. */
-var VERSION = 'ludotheque-v2';
+var VERSION = 'ludotheque-v3';
 var FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './css/decor.css',
-  './js/core.js', './js/app.js',
+  './js/core.js', './js/app.js', './img/decor.jpg', './img/montgolfiere.png',
   './js/games/tranche-fruits.js',
   './js/games/croque-corde-physics.js', './js/games/croque-corde-levels.js', './js/games/croque-corde.js',
   './js/games/glou-glou-physics.js', './js/games/glou-glou-levels.js', './js/games/glou-glou.js',
