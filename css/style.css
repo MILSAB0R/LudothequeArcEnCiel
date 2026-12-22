@@ -166,7 +166,7 @@ body > .overlay { position: fixed; }
   .mode-btn { padding: 5px 12px; }
   .mode-btn .mi { font-size: 26px; }
 }
-/* V3 : mêmes réglages compacts quand l'appli est tournée */
+/* V3 : idem quand l'appli est tournée */
 html.rot .cat-head { min-height: 46px; }
 html.rot .title { font-size: clamp(20px, 3.9vw, 40px); }
 html.rot .cat-head { padding: 0 100px; }

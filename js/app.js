@@ -60,6 +60,82 @@
     wrap.appendChild(soon);
   }
 
+
+  /* ---------- V4 : défilement des cartes au doigt (même appli tournée) + flèches ---------- */
+  var cardsEl = document.getElementById('cards');
+  var arrowL = document.createElement('button'), arrowR = document.createElement('button');
+  arrowL.type = arrowR.type = 'button';
+  arrowL.className = 'scroll-btn left'; arrowR.className = 'scroll-btn right';
+  arrowL.textContent = '◀'; arrowR.textContent = '▶';
+  arrowL.setAttribute('aria-label', 'Jeux précédents'); arrowR.setAttribute('aria-label', 'Jeux suivants');
+  catalog.appendChild(arrowL); catalog.appendChild(arrowR);
+  var anim = 0;
+  function maxScroll() { return Math.max(0, cardsEl.scrollWidth - cardsEl.clientWidth); }
+  function updateArrows() {
+    var m = maxScroll(), x = cardsEl.scrollLeft;
+    var top = cardsEl.offsetTop + cardsEl.offsetHeight / 2 + 22;
+    arrowL.style.top = arrowR.style.top = top + 'px';
+    arrowL.classList.toggle('show', m > 4 && x > 4);
+    arrowR.classList.toggle('show', m > 4 && x < m - 4);
+  }
+  function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = 0; } }
+  function scrollToX(target) {
+    stopAnim();
+    var from = cardsEl.scrollLeft, to = Math.max(0, Math.min(maxScroll(), target)), t0 = performance.now(), dur = 380;
+    function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      cardsEl.scrollLeft = from + (to - from) * e; updateArrows();
+      anim = k < 1 ? requestAnimationFrame(step) : 0;
+    }
+    anim = requestAnimationFrame(step);
+  }
+  arrowL.addEventListener('click', function (e) { e.stopPropagation(); S.play('swoosh'); scrollToX(cardsEl.scrollLeft - cardsEl.clientWidth * 0.75); });
+  arrowR.addEventListener('click', function (e) { e.stopPropagation(); S.play('swoosh'); scrollToX(cardsEl.scrollLeft + cardsEl.clientWidth * 0.75); });
+  cardsEl.addEventListener('scroll', updateArrows, { passive: true });
+  window.addEventListener('resize', function () { setTimeout(updateArrows, 60); });
+
+  // Glissement géré par l'application : coordonnées converties si l'appli est tournée
+  var drag = null, swallowClick = false;
+  function useCustomDrag(e) { return e.pointerType === 'mouse' || LUDO.rotated; }
+  cardsEl.addEventListener('pointerdown', function (e) {
+    if (!useCustomDrag(e) || maxScroll() <= 0) return;
+    stopAnim();
+    var p = LUDO.toLocal(e.clientX, e.clientY);
+    drag = { id: e.pointerId, x0: p.x, s0: cardsEl.scrollLeft, lastX: p.x, lastT: performance.now(), v: 0, moved: false };
+  });
+  cardsEl.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var p = LUDO.toLocal(e.clientX, e.clientY), now = performance.now();
+    var dx = p.x - drag.x0;
+    if (!drag.moved && Math.abs(dx) > 8) { drag.moved = true; try { cardsEl.setPointerCapture(e.pointerId); } catch (er) {} }
+    if (!drag.moved) return;
+    e.preventDefault();
+    cardsEl.scrollLeft = drag.s0 - dx;
+    var dt = Math.max(1, now - drag.lastT);
+    drag.v = 0.7 * drag.v + 0.3 * ((p.x - drag.lastX) / dt);
+    drag.lastX = p.x; drag.lastT = now;
+    updateArrows();
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    if (!d.moved) return;
+    swallowClick = true; setTimeout(function () { swallowClick = false; }, 60);
+    var v = -d.v * 16; // pixels par image
+    stopAnim();
+    (function glide() {
+      if (Math.abs(v) < 0.4) { anim = 0; return; }
+      cardsEl.scrollLeft += v; v *= 0.94; updateArrows();
+      var x = cardsEl.scrollLeft; if (x <= 0 || x >= maxScroll()) { anim = 0; return; }
+      anim = requestAnimationFrame(glide);
+    })();
+  }
+  cardsEl.addEventListener('pointerup', endDrag);
+  cardsEl.addEventListener('pointercancel', endDrag);
+  cardsEl.addEventListener('click', function (e) { if (swallowClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+  var renderCardsBase = renderCards;
+  renderCards = function () { renderCardsBase(); setTimeout(updateArrows, 30); setTimeout(updateArrows, 900); };
+
   /* Blocage en portrait (téléphones) et quand l'appli est en arrière-plan */
   var portraitMQ = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
   function updateBlocked() {

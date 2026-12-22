@@ -3,7 +3,6 @@
 #catalog.active { display: flex; flex-direction: column; } /* V3 : le catalogue est bien masqué pendant les jeux */
 .scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-
 .rainbow-big path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: rbDraw 1.8s cubic-bezier(.3,.7,.3,1) forwards; }
 .rainbow-big path:nth-child(2) { animation-delay: .12s } .rainbow-big path:nth-child(3) { animation-delay: .24s } .rainbow-big path:nth-child(4) { animation-delay: .36s }
 .rainbow-big path:nth-child(5) { animation-delay: .48s } .rainbow-big path:nth-child(6) { animation-delay: .6s }
@@ -59,6 +58,7 @@
   .peek { top: -50px; width: 80px; height: 55px; margin-left: -40px; }
   .say { top: -84px; font-size: 13px; }
 }
+/* V3 : idem quand l'appli est tournée */
 html.rot .cards { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; padding: 56px 18px 12px; gap: 14px; scroll-snap-type: x proximity; scrollbar-width: none; margin-top: 0; max-width: none; align-items: center; }
 html.rot .cards::-webkit-scrollbar { display: none; }
 html.rot .card { flex: none; width: 150px; scroll-snap-align: center; }
@@ -86,6 +86,7 @@ html.rot .say { top: -84px; font-size: 13px; }
 .cf-fav { padding: 2px 0; font-weight: 700; } .cf-fav i { font-weight: 600; opacity: .8; }
 .cf-fav.ok { color: #c2255c; }
 @media (max-height: 460px) { .cf-cust { font-size: 12px; padding: 4px 8px; } .cf-cust b { font-size: 14px; } }
+/* V3 : idem quand l'appli est tournée */
 html.rot .cf-cust { font-size: 12px; padding: 4px 8px; }
 html.rot .cf-cust b { font-size: 14px; }
 
@@ -97,6 +98,7 @@ html.rot .cf-cust b { font-size: 14px; }
 .tt-hero.locked { filter: grayscale(.7); opacity: .75; }
 .tt-emo { font-size: 30px; line-height: 1.1; } .tt-hero b { font-size: 15px; } .tt-hero small { font-size: 12px; font-weight: 800; }
 @media (max-height: 460px) { .tt-grid { grid-template-columns: repeat(6, 1fr); } .tt-emo { font-size: 26px; } }
+/* V3 : idem quand l'appli est tournée */
 html.rot .tt-grid { grid-template-columns: repeat(6, 1fr); }
 html.rot .tt-emo { font-size: 26px; }
 
@@ -111,10 +113,23 @@ html.rot .tt-emo { font-size: 26px; }
 .vp-slot { display: flex; flex-direction: column; align-items: center; padding: 8px 18px; border-radius: 18px; border: 3px solid #fff; background: linear-gradient(160deg, #c3fae8, #e5dbff); box-shadow: 0 4px 0 #b197fc; }
 .vp-emo { font-size: 32px; } .vp-mini { width: 90px; height: 54px; display: block; margin-bottom: 4px; } .vp-slot small { font-weight: 800; }
 @media (max-height: 460px) { .vp-col { width: 34px; height: 34px; font-size: 17px; } .vp-palette { gap: 5px; padding: 6px; transform: translateY(-38%); } }
+/* V3 : idem quand l'appli est tournée */
 html.rot .vp-col { width: 34px; height: 34px; font-size: 17px; }
 html.rot .vp-palette { gap: 5px; padding: 6px; transform: translateY(-38%); }
-
 
 /* V3 fluidité : on garde montgolfière, nuages, mascottes qui font coucou ; le reste est figé */
 .steam path, .hopper, .card-art .car, .card-art .log, .waves path { animation: none !important; }
 .peek { will-change: transform; }
+
+/* V4 : défilement des cartes (glisser au doigt + flèches) */
+html.rot .cards { touch-action: none; scroll-snap-type: none; }
+.scroll-btn { position: absolute; z-index: 5; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; border: 3px solid #fff; padding: 0;
+  background: linear-gradient(135deg, #ff8fab, #f15bb5); color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
+  box-shadow: 0 4px 0 #c2255c; display: none; }
+.scroll-btn.show { display: block; }
+.scroll-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c2255c; }
+.scroll-btn.left { left: calc(6px + var(--sl, 0px)); }
+.scroll-btn.right { right: calc(6px + var(--sr, 0px)); }
+/* V4 : la rangée de cartes prend la largeur de l'écran (sinon elle débordait sans pouvoir défiler) */
+@media (max-height: 460px) { .cards { margin-left: 0; margin-right: 0; align-self: stretch; min-width: 0; } }
+html.rot .cards { margin-left: 0; margin-right: 0; align-self: stretch; min-width: 0; }

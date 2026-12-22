@@ -1,6 +1,6 @@
 /* Service worker : met tous les fichiers en cache pour jouer hors connexion.
    Pense à augmenter VERSION à chaque mise à jour des fichiers sur GitHub. */
-var VERSION = 'ludotheque-v3';
+var VERSION = 'ludotheque-v4';
 var FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './css/decor.css',
   './js/core.js', './js/app.js', './img/decor.jpg', './img/montgolfiere.png',

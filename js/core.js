@@ -165,7 +165,7 @@
     function resize() {
       var r = LUDO.rect(root);
       var w = Math.max(1, r.width), h = Math.max(1, r.height);
-      st.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      st.dpr = Math.min(window.devicePixelRatio || 1, coarse.matches ? 1.5 : 2); // V4 : moins de pixels sur téléphone
       canvas.width = Math.round(w * st.dpr); canvas.height = Math.round(h * st.dpr);
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
       st.cw = w; st.ch = h;
@@ -203,8 +203,8 @@
       if (dt > 0.1) dt = 0.1;
       if (!LUDO.blocked && !st.paused) {
         acc += dt; var n = 0;
-        while (acc >= STEP && n < 6) { opt.update(STEP); st.time += STEP; acc -= STEP; n++; }
-        if (n >= 6) acc = 0;
+        while (acc >= STEP && n < 3) { opt.update(STEP); st.time += STEP; acc -= STEP; n++; }
+        if (n >= 3) acc = 0; // V4 : pas d'effet boule de neige
       } else acc = 0;
       ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
       ctx.clearRect(0, 0, st.cw, st.ch);
